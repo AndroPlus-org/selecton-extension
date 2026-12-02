@@ -487,4 +487,24 @@ function selectionChangeInitListener() {
   }
 }
 
+/// Track mouse presses on the tooltip, so that selectionchange caused by the page during the press won't hide it
+window.addEventListener('mousedown', function (e) {
+  if (tooltipIsShown && tooltip && e.target instanceof Node && tooltip.contains(e.target)) {
+    tooltipPointerDown = true;
+    const sel = window.getSelection();
+    tooltipPressRange = sel && sel.rangeCount > 0 && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null;
+  } else {
+    tooltipPointerDown = false;
+    tooltipPressRange = null;
+  }
+}, true);
+
+window.addEventListener('mouseup', function () {
+  if (!tooltipPointerDown) return;
+  setTimeout(function () {
+    tooltipPointerDown = false;
+    tooltipPressRange = null;
+  }, 0);
+}, true);
+
 initConfigs();
